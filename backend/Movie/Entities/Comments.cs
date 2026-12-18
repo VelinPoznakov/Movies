@@ -18,5 +18,15 @@ namespace Movie.Entities
         [ForeignKey(nameof(User))]
         public Guid UserId { get; set; }
         public virtual AppUser User { get; set; } = null!;
+
+        [ForeignKey(nameof(ParentComment))]
+        public long? ParentCommentId { get; set; }
+
+        [InverseProperty(nameof(Replies))]
+        public virtual Comment? ParentComment { get; set; }
+
+        [InverseProperty(nameof(ParentComment))]
+        public virtual ICollection<Comment> Replies { get; set; }
+            = new List<Comment>();
     }
 }

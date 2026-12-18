@@ -42,6 +42,8 @@ public interface IBaseRepository<T>
     Task<bool> UpdateEntityPropertyAsync(
         Expression<Func<T, bool>> filter,
         Action<UpdateSettersBuilder<T>> setters);
+    
+    Task<bool> DoesEntityExistAsync(Expression<Func<T, bool>> filter);
 
     void ClearTracking();
 }

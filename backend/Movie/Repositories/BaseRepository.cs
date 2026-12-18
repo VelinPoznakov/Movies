@@ -186,6 +186,9 @@ public class BaseRepository<T>: IBaseRepository<T> where T : class
     {
         return await _context.Set<T>().Where(filter).ExecuteUpdateAsync(setters) != 1;
     }
+    
+    public async Task<bool> DoesEntityExistAsync(Expression<Func<T, bool>> filter)
+        => await _context.Set<T>().AnyAsync(filter);
 
     public void ClearTracking() => _context.ChangeTracker.Clear();
 }

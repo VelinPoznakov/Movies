@@ -264,12 +264,17 @@ namespace Movie.Migrations
                     b.Property<long>("MovieId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("ParentCommentId")
+                        .HasColumnType("bigint");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MovieId");
+
+                    b.HasIndex("ParentCommentId");
 
                     b.HasIndex("UserId");
 
@@ -567,6 +572,10 @@ namespace Movie.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Movie.Entities.Comment", "ParentComment")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentCommentId");
+
                     b.HasOne("Movie.Entities.AppUser", "User")
                         .WithMany("Comments")
                         .HasForeignKey("UserId")
@@ -574,6 +583,8 @@ namespace Movie.Migrations
                         .IsRequired();
 
                     b.Navigation("Movie");
+
+                    b.Navigation("ParentComment");
 
                     b.Navigation("User");
                 });
@@ -668,6 +679,11 @@ namespace Movie.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Movies");
+                });
+
+            modelBuilder.Entity("Movie.Entities.Comment", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("Movie.Entities.Director", b =>
