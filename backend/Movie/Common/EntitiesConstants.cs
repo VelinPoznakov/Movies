@@ -41,4 +41,13 @@ public static class EntitiesConstants
         public const int LogoPathMaxLength = 200;
         public const int LogoPathMinLength = 2;
     }
+    public static class RefreshToken
+    {
+        public const int TokenHashMaxLength = 64;
+
+        public const int CreatedByIpMaxLength = 45;
+
+        public const int UserAgentMaxLength = 512;
+    }
+
 }

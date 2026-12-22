@@ -25,8 +25,12 @@ public static class JWTConfiguration
         if (System.Text.Encoding.UTF8.GetByteCount(signingKey) < 32)
             throw new InvalidOperationException("JWT:SigningKey is missing or shorter than 32 bytes");
 
+        options.MapInboundClaims = false;
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
+            NameClaimType = "unique_name",
+            RoleClaimType = "role",    
             ValidateIssuer = settingsSection.GetValue<bool>("ValidateIssuer"),
             ValidIssuer = settingsSection.GetValue<string>("Issuer"),
             ValidateAudience = settingsSection

@@ -31,6 +31,8 @@ namespace Movie.Data
         public virtual DbSet<MoviesProducerCompanies> MoviesProducerCompanies { get; set; } = null!;
 
         public virtual DbSet<MoviesGenres> MoviesGenres { get; set; } = null!;
+        
+        public virtual DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
