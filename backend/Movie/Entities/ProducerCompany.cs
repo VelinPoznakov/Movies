@@ -1,9 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-
+using Microsoft.EntityFrameworkCore;
 using static Movie.Common.EntitiesConstants.ProducerCompany;
 
 namespace Movie.Entities;
 
+[Index(nameof(TmdbId))]
 public class ProducerCompany: BaseTMDB
 {
     [Required]

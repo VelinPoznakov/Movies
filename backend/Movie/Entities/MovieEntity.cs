@@ -1,10 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using Movie.Entities.Enums;
 using static Movie.Common.EntitiesConstants.MovieEntity;
 
 namespace Movie.Entities
 {
+    [Index(nameof(TmdbId))]
+    [Index(nameof(Views), nameof(Title), nameof(CreatedAt), nameof(Id),
+        IsDescending = new[] { true, false, false, true })]
     public class MovieEntity: BaseTMDB
     {
         [Required] 

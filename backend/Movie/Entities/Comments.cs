@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-
+using Microsoft.EntityFrameworkCore;
 using static Movie.Common.EntitiesConstants.Comment;
 
 namespace Movie.Entities
 {
+    [Index(nameof(MovieId), nameof(ParentCommentId), nameof(CreatedAt), nameof(Id),
+        IsDescending = new[] { false, false, true, true })]
     public class Comment: BaseEntity
     {
         [Required]

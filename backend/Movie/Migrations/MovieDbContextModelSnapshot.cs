@@ -260,11 +260,12 @@ namespace Movie.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MovieId");
-
                     b.HasIndex("ParentCommentId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("MovieId", "ParentCommentId", "CreatedAt", "Id")
+                        .IsDescending(false, false, true, true);
 
                     b.ToTable("Comments");
                 });
@@ -296,6 +297,10 @@ namespace Movie.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TmdbId");
+
+                    b.HasIndex("Name", "Id");
 
                     b.ToTable("Directors");
                 });
@@ -388,7 +393,12 @@ namespace Movie.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TmdbId");
+
                     b.HasIndex("UserId");
+
+                    b.HasIndex("Views", "Title", "CreatedAt", "Id")
+                        .IsDescending(true, false, false, true);
 
                     b.ToTable("Movies");
                 });
@@ -465,6 +475,8 @@ namespace Movie.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TmdbId");
 
                     b.ToTable("ProducerCompanies");
                 });
