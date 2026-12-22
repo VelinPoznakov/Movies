@@ -7,4 +7,5 @@
   <Project Path="Movie.Infrastructure/Movie.Infrastructure.csproj" />
   <Project Path="Movie.JobServices/Movie.JobServices.csproj" />
   <Project Path="Movie.Services/Movie.Services.csproj" />
+  <Project Path="Movie.Tests/Movie.Tests.csproj" />
 </Solution>
