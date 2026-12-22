@@ -31,5 +31,8 @@ namespace Movie.Data.Entities
         [InverseProperty(nameof(ParentComment))]
         public virtual ICollection<Comment> Replies { get; set; }
             = new List<Comment>();
+        
+        public virtual ICollection<CommentLike> CommentLikes { get; set; }
+            = new List<CommentLike>();
     }
 }

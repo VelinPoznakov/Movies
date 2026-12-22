@@ -6,5 +6,5 @@ public interface IDirectorService
 {
     Task<DirectorCollectionDto> GetAllDirectorsAsync(int page);
 
-    Task<DirectorWithMoviesDto> GetDirectorDetailsWithMoviesAsync(long id, int page);
+    Task<DirectorWithMoviesDto> GetDirectorDetailsWithMoviesAsync(long id, int page, Guid? userId);
 }

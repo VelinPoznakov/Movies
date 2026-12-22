@@ -30,8 +30,10 @@ namespace Movie.Controllers
         {
             try
             {
+                Guid? userId = Guid.TryParse(User.FindFirstValue("sub"), out Guid parsedId) ? parsedId : null;
+                
                 CommentsCollectionDto comments = await _commentService
-                    .GetAllCommentsAsync(movieId, page);
+                    .GetAllCommentsAsync(movieId, page, userId);
                 
                 return Ok(comments);
             }

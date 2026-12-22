@@ -42,7 +42,7 @@ public class GenreService: IGenreService
         };
     }
 
-    public async Task<GenreWithMoviesDto> GetGenreDetailsWithMoviesAsync(long id, int page)
+    public async Task<GenreWithMoviesDto> GetGenreDetailsWithMoviesAsync(long id, int page, Guid? userId)
     {
         GenreWithMoviesDto? genreWithMoviesDto = await _genreRepository
             .GetEntityByIdAsync<long, GenreWithMoviesDto>(
@@ -68,6 +68,8 @@ public class GenreService: IGenreService
                             PosterUrl = mg.Movie.PosterBlobName,
                             Rating = mg.Movie.Ratings.Any() ? mg.Movie.Ratings.Average(r => r.Value) : 0,
                             Views = mg.Movie.Views,
+                            Likes = mg.Movie.MovieLikes.Count,
+                            IsLiked = mg.Movie.MovieLikes.Any(l => l.UserId == userId),
                         }
                     )
                     .Skip((page - 1) * PageMaxPageSize)

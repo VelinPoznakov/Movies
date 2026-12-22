@@ -33,7 +33,7 @@ public class DirectorServiceTests(TestDatabase database) : DatabaseTest(database
             DirectedBy(TestData.Movie("Jaws"), TestData.Director("Spielberg")),
             TestData.Rating(heat, TestData.User(), 9));
 
-        DirectorWithMoviesDto details = await Service.GetDirectorDetailsWithMoviesAsync(mann.Id, 1);
+        DirectorWithMoviesDto details = await Service.GetDirectorDetailsWithMoviesAsync(mann.Id, 1, null);
 
         Assert.Equal("Mann", details.Name);
         Assert.Equal(["Heat", "Ali"], details.Movies.Select(m => m.Title));
@@ -46,14 +46,14 @@ public class DirectorServiceTests(TestDatabase database) : DatabaseTest(database
         Director director = TestData.Director();
         await Database.SeedAsync([.. TestData.Movies(21).Select(m => DirectedBy(m, director))]);
 
-        DirectorWithMoviesDto second = await Service.GetDirectorDetailsWithMoviesAsync(director.Id, 2);
+        DirectorWithMoviesDto second = await Service.GetDirectorDetailsWithMoviesAsync(director.Id, 2, null);
 
         Assert.Equal((1, 2), (second.Movies.Count, second.TotalPages));
     }
 
     [Fact]
     public async Task Details_of_a_missing_director_throw()
-        => await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.GetDirectorDetailsWithMoviesAsync(99, 1));
+        => await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.GetDirectorDetailsWithMoviesAsync(99, 1, null));
 
     private static MovieEntity DirectedBy(MovieEntity movie, Director director)
     {

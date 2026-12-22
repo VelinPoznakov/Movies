@@ -4,7 +4,7 @@ namespace Movie.Services.Interfaces;
 
 public interface ICommentService
 {
-    Task<CommentsCollectionDto> GetAllCommentsAsync(long movieId, int page);
+    Task<CommentsCollectionDto> GetAllCommentsAsync(long movieId, int page, Guid? userId);
     
     Task<SingleCommentDto> GetCommentAsync(long commentId);
     

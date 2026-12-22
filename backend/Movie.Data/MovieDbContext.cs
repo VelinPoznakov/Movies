@@ -35,6 +35,10 @@ namespace Movie.Data
         public virtual DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
         
         public virtual DbSet<RequestLog> RequestLogs { get; set; } = null!;
+        
+        public virtual DbSet<CommentLike> CommentLikes { get; set; } = null!;
+        
+        public virtual DbSet<MovieLike> MovieLikes { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

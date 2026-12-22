@@ -12,5 +12,9 @@ public class CommentDto
 
     public List<ReplyDto> ReplyDtos { get; set; }
         = new List<ReplyDto>();
+    
+    public long Likes { get; set; }
+    
+    public bool IsLiked { get; set; }
 
 }

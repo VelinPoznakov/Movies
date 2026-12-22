@@ -1,6 +1,5 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Movie.Dto.Comments;
 using Movie.Dto.Director;
 using Movie.Dto.Genre;
 using Movie.Dto.Movies;
@@ -23,7 +22,7 @@ namespace Movie.Services
           _movieRepository = movieRepository;
       }
 
-      public async Task<MovieDetailsResponseDto> GetMovieDetailsAsync(long id)
+      public async Task<MovieDetailsResponseDto> GetMovieDetailsAsync(long id, Guid? userId)
       {
           MovieDetailsResponseDto? movieDto = await _movieRepository
               .GetEntityByIdAsync<long, MovieDetailsResponseDto>(
@@ -45,6 +44,8 @@ namespace Movie.Services
                       ReleaseDate = m.ReleaseDate.ToString("dd-MM-yyyy"),
                       IsAdult = m.IsAdult,
                       Rating = m.Ratings.Any() ? m.Ratings.Average(r => r.Value) : 0,
+                      Likes = m.MovieLikes.Count,
+                      IsLiked = m.MovieLikes.Any(l => l.UserId == userId),
                       Genres = m.MoviesGenres.Select(g => new GenreDto()
                           {
                               Id = g.GenreId,
@@ -89,7 +90,7 @@ namespace Movie.Services
           return movieDto;
       }
 
-      public async Task<MovieCollectionResponseDto> GetMovieCollectionsAsync(int page)
+      public async Task<MovieCollectionResponseDto> GetMovieCollectionsAsync(int page, Guid? userId)
       {
           List<MovieFromCollectionDto> moviesDto = await _movieRepository
               .GetAllAsync<MovieFromCollectionDto>(
@@ -112,6 +113,8 @@ namespace Movie.Services
                       PosterUrl = m.PosterBlobName,
                       Rating = m.Ratings.Any() ? m.Ratings.Average(r => r.Value) : 0,
                       Views =  m.Views,
+                      Likes = m.MovieLikes.Count,
+                      IsLiked = m.MovieLikes.Any(l => l.UserId == userId),
                   },
                   skip: (page - 1) * PageMaxPageSize,
                   take: PageMaxPageSize);

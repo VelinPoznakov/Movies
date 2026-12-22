@@ -32,7 +32,7 @@ public class GenreServiceTests(TestDatabase database) : DatabaseTest(database)
             InGenre(TestData.Movie("Other"), TestData.Genre("Comedy")),
             TestData.Rating(good, TestData.User(), 8));
 
-        GenreWithMoviesDto details = await Service.GetGenreDetailsWithMoviesAsync(crime.Id, 1);
+        GenreWithMoviesDto details = await Service.GetGenreDetailsWithMoviesAsync(crime.Id, 1, null);
 
         Assert.Equal("Crime", details.Name);
         Assert.Equal(["Good", "Popular", "Unrated"], details.Movies.Select(m => m.Title));
@@ -45,7 +45,7 @@ public class GenreServiceTests(TestDatabase database) : DatabaseTest(database)
         Genre genre = TestData.Genre();
         await Database.SeedAsync([.. TestData.Movies(25).Select(m => InGenre(m, genre))]);
 
-        GenreWithMoviesDto second = await Service.GetGenreDetailsWithMoviesAsync(genre.Id, 2);
+        GenreWithMoviesDto second = await Service.GetGenreDetailsWithMoviesAsync(genre.Id, 2, null);
 
         Assert.Equal((5, 2, 2), (second.Movies.Count, second.Page, second.TotalPages));
     }
@@ -55,7 +55,7 @@ public class GenreServiceTests(TestDatabase database) : DatabaseTest(database)
     {
         await Database.SeedAsync(TestData.Genre());
 
-        GenreWithMoviesDto details = await Service.GetGenreDetailsWithMoviesAsync(1, 1);
+        GenreWithMoviesDto details = await Service.GetGenreDetailsWithMoviesAsync(1, 1, null);
 
         Assert.Empty(details.Movies);
         Assert.Equal(0, details.TotalPages);
@@ -63,7 +63,7 @@ public class GenreServiceTests(TestDatabase database) : DatabaseTest(database)
 
     [Fact]
     public async Task Details_of_a_missing_genre_throw()
-        => await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.GetGenreDetailsWithMoviesAsync(99, 1));
+        => await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.GetGenreDetailsWithMoviesAsync(99, 1, null));
 
     private static MovieEntity InGenre(MovieEntity movie, Genre genre)
     {

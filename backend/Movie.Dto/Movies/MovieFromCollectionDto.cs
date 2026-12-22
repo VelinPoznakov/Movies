@@ -15,4 +15,8 @@ public class MovieFromCollectionDto
     public double Rating { get; set; }
     
     public long Views { get; set; }
+    
+    public long Likes { get; set; }
+    
+    public bool IsLiked { get; set; }
 }

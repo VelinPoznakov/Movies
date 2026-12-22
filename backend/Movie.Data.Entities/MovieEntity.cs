@@ -63,5 +63,8 @@ namespace Movie.Data.Entities
         
         public virtual ICollection<Rating> Ratings { get; set; }
             = new List<Rating>();
+        
+        public virtual ICollection<MovieLike> MovieLikes { get; set; }
+            = new List<MovieLike>();
     }
 }

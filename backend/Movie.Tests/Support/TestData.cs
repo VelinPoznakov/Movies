@@ -55,4 +55,8 @@ public static class TestData
         ParentComment = parent,
         CreatedAt = createdAt ?? Day
     };
+
+    public static MovieLike Like(MovieEntity movie, AppUser user) => new() { Movie = movie, User = user };
+
+    public static CommentLike Like(Comment comment, AppUser user) => new() { Comment = comment, User = user };
 }

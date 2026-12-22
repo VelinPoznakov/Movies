@@ -95,6 +95,7 @@ None at the moment. Use a table: bug, test.
 
 - Editing a comment uses the `CommentId` from the DTO, not the id in the address. Do not report this as a bug.
 - A reply never has its own reply. The API refuses it with a 400.
+- `LikeService` checks "already liked" before saving and throws `EntityAlreadyExistsException`. When the same like arrives at the same moment, the loser may get an error; the user accepted this. The data must still have one like.
 - The seeder does not need the cancellation token. When the app stops, it stops where it is, and the next run starts from the beginning and skips saved movies.
 
 ## Not covered

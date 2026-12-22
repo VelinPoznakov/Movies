@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Dto.Genre;
 using Movie.Common.Exceptions;
@@ -43,7 +44,9 @@ namespace Movie.Controllers
         {
             try
             {
-                GenreWithMoviesDto genreDetails = await _genreService.GetGenreDetailsWithMoviesAsync(id, page);
+                Guid? userId = Guid.TryParse(User.FindFirstValue("sub"), out Guid parsedId) ? parsedId : null;
+                
+                GenreWithMoviesDto genreDetails = await _genreService.GetGenreDetailsWithMoviesAsync(id, page, userId);
                 return Ok(genreDetails);
             }
             catch (EntityNotFoundException)

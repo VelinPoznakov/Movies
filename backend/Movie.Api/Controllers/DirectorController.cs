@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Dto.Director;
 using Movie.Common.Exceptions;
@@ -46,8 +47,10 @@ namespace Movie.Controllers
         {
             try
             {
+                Guid? userId = Guid.TryParse(User.FindFirstValue("sub"), out Guid parsedId) ? parsedId : null;
+                
                 DirectorWithMoviesDto dto = await _service
-                    .GetDirectorDetailsWithMoviesAsync(id, moviesPage);
+                    .GetDirectorDetailsWithMoviesAsync(id, moviesPage, userId);
 
                 return Ok(dto);
             }

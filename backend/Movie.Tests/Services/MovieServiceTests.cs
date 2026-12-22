@@ -22,7 +22,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
         await Database.SeedAsync(movie,
             TestData.Rating(movie, TestData.User("a"), 7), TestData.Rating(movie, TestData.User("b"), 10));
 
-        MovieDetailsResponseDto details = await Service.GetMovieDetailsAsync(movie.Id);
+        MovieDetailsResponseDto details = await Service.GetMovieDetailsAsync(movie.Id, null);
 
         Assert.Equal("Heat", details.Title);
         Assert.Equal("About Heat", details.Description);
@@ -40,7 +40,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
     {
         await Database.SeedAsync(TestData.Movie());
 
-        Assert.Equal(0, (await Service.GetMovieDetailsAsync(1)).Rating);
+        Assert.Equal(0, (await Service.GetMovieDetailsAsync(1, null)).Rating);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
     {
         await Database.SeedAsync(TestData.Movie("A", views: 5), TestData.Movie("B", views: 5));
 
-        await Service.GetMovieDetailsAsync(1);
+        await Service.GetMovieDetailsAsync(1, null);
 
         Assert.Equal([6L, 5L], await Database.QueryAsync(db => db.Movies.OrderBy(m => m.Id).Select(m => m.Views).ToListAsync()));
     }
@@ -61,7 +61,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
         await Task.WhenAll(Enumerable.Range(0, 10).Select(async _ =>
         {
             await using var context = Database.NewContext();
-            await new MovieService(new Movie.Data.Repositories.BaseRepository<MovieEntity>(context)).GetMovieDetailsAsync(1);
+            await new MovieService(new Movie.Data.Repositories.BaseRepository<MovieEntity>(context)).GetMovieDetailsAsync(1, null);
         }));
 
         Assert.Equal(10, await Database.QueryAsync(db => db.Movies.Select(m => m.Views).SingleAsync()));
@@ -69,7 +69,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
 
     [Fact]
     public async Task Details_of_a_missing_movie_throw()
-        => await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.GetMovieDetailsAsync(99));
+        => await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.GetMovieDetailsAsync(99, null));
 
     [Fact]
     public async Task List_is_ordered_by_rating_then_views_then_title()
@@ -79,7 +79,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
             TestData.Movie("B unrated"), TestData.Movie("A unrated"), TestData.Movie("Popular", views: 50),
             TestData.Rating(best, TestData.User(), 9));
 
-        MovieCollectionResponseDto list = await Service.GetMovieCollectionsAsync(1);
+        MovieCollectionResponseDto list = await Service.GetMovieCollectionsAsync(1, null);
 
         Assert.Equal(["Best", "Popular", "A unrated", "B unrated"], list.Movies.Select(m => m.Title));
     }
@@ -91,10 +91,10 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
 
         MovieCollectionResponseDto[] pages =
         [
-            await Service.GetMovieCollectionsAsync(1),
-            await Service.GetMovieCollectionsAsync(2),
-            await Service.GetMovieCollectionsAsync(3),
-            await Service.GetMovieCollectionsAsync(4)
+            await Service.GetMovieCollectionsAsync(1, null),
+            await Service.GetMovieCollectionsAsync(2, null),
+            await Service.GetMovieCollectionsAsync(3, null),
+            await Service.GetMovieCollectionsAsync(4, null)
         ];
 
         Assert.Equal([20, 20, 5, 0], pages.Select(p => p.Movies.Count));
@@ -105,7 +105,7 @@ public class MovieServiceTests(TestDatabase database) : DatabaseTest(database)
     [Fact]
     public async Task List_is_empty_when_there_are_no_movies()
     {
-        MovieCollectionResponseDto list = await Service.GetMovieCollectionsAsync(1);
+        MovieCollectionResponseDto list = await Service.GetMovieCollectionsAsync(1, null);
 
         Assert.Empty(list.Movies);
         Assert.Equal(0, list.TotalPages);

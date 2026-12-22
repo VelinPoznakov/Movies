@@ -49,7 +49,7 @@ public class DirectorService: IDirectorService
         };
     }
 
-    public async Task<DirectorWithMoviesDto> GetDirectorDetailsWithMoviesAsync(long id, int page)
+    public async Task<DirectorWithMoviesDto> GetDirectorDetailsWithMoviesAsync(long id, int page, Guid? userId)
     {
         DirectorWithMoviesDto? directorWithMoviesDto = await _directorRepository
             .GetEntityByIdAsync<long, DirectorWithMoviesDto>(
@@ -76,6 +76,8 @@ public class DirectorService: IDirectorService
                             PosterUrl = md.MovieEntity.PosterBlobName,
                             Rating = md.MovieEntity.Ratings.Any() ? md.MovieEntity.Ratings.Average(r => r.Value) : 0,
                             Views = md.MovieEntity.Views,
+                            Likes = md.MovieEntity.MovieLikes.Count,
+                            IsLiked = md.MovieEntity.MovieLikes.Any(l => l.UserId == userId),
                         })
                         .Skip((page - 1) * PageMaxPageSize)
                         .Take(PageMaxPageSize)

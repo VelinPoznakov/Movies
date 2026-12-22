@@ -20,7 +20,7 @@ public class CommentService: ICommentService
         _movieRepository = movieRepository;
     }
     
-    public async Task<CommentsCollectionDto> GetAllCommentsAsync(long movieId, int page)
+    public async Task<CommentsCollectionDto> GetAllCommentsAsync(long movieId, int page, Guid? userId)
     {
         List<CommentDto> comments = await _commentRepository
             .GetAllAsync<CommentDto>(
@@ -39,13 +39,17 @@ public class CommentService: ICommentService
                     CreatedAt = c.CreatedAt.ToString("dd-MM-yyyy"),
                     Content = c.Content,
                     Username = c.User.UserName!,
+                    Likes = c.CommentLikes.Count,
+                    IsLiked = c.CommentLikes.Any(l => l.UserId == userId),
                     ReplyDtos = c.Replies.Select(r => new ReplyDto()
                     {
                         Id = r.Id,
                         Content = r.Content,
                         Username = r.User.UserName!,
                         ParentCommentId = r.ParentCommentId,
-                        CreatedAt = r.CreatedAt.ToString("dd-MM-yyyy")
+                        CreatedAt = r.CreatedAt.ToString("dd-MM-yyyy"),
+                        Likes = r.CommentLikes.Count,
+                        IsLiked = r.CommentLikes.Any(l => l.UserId == userId)
                     }).ToList()
                 },
                 skip: (page - 1) * PageMaxPageSize,

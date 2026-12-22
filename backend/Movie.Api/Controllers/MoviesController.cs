@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Dto.Movies;
 using Movie.Common.Exceptions;
@@ -31,9 +32,12 @@ namespace Movie.Controllers
         {
             try
             {
-                MovieDetailsResponseDto movieDetails = await _service.GetMovieDetailsAsync(id);
+                Guid? userId = Guid.TryParse(User.FindFirstValue("sub"), out Guid parsedId) 
+                    ? parsedId : null;
                 
-                movieDetails.Comments = await _commentService.GetAllCommentsAsync(id, 1);
+                MovieDetailsResponseDto movieDetails = await _service.GetMovieDetailsAsync(id, userId);
+                
+                movieDetails.Comments = await _commentService.GetAllCommentsAsync(id, 1, userId);
                 
                 return Ok(movieDetails);
             }
@@ -55,8 +59,10 @@ namespace Movie.Controllers
         {
             try
             {
+                Guid? userId = Guid.TryParse(User.FindFirstValue("sub"), out Guid parsedId) ? parsedId : null;
+                
                 MovieCollectionResponseDto moviesDto = await _service
-                    .GetMovieCollectionsAsync(page);
+                    .GetMovieCollectionsAsync(page, userId);
                 
                 return Ok(moviesDto);
             }

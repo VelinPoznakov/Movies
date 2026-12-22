@@ -28,7 +28,7 @@ public class CommentServiceTests(TestDatabase database) : DatabaseTest(database)
         await AddAsync(_maria, "Newer one", at: TestData.Day.AddDays(1));
         await AddAsync(_maria, "A reply", parent: older);
 
-        CommentsCollectionDto list = await Service.GetAllCommentsAsync(_movie.Id, 1);
+        CommentsCollectionDto list = await Service.GetAllCommentsAsync(_movie.Id, 1, null);
 
         Assert.Equal(["Newer one", "Older one"], list.Comments.Select(c => c.Content));
         CommentDto withReply = list.Comments[1];
@@ -49,7 +49,7 @@ public class CommentServiceTests(TestDatabase database) : DatabaseTest(database)
             first = await AddAsync(_ivan, $"Comment {i}");
         await AddAsync(_ivan, "Reply", parent: first);
 
-        CommentsCollectionDto page = await Service.GetAllCommentsAsync(_movie.Id, 1);
+        CommentsCollectionDto page = await Service.GetAllCommentsAsync(_movie.Id, 1, null);
 
         Assert.Equal((20, 1, 2), (page.Comments.Count, page.Page, page.TotalPages));
     }
