@@ -41,6 +41,7 @@ public static class EntitiesConstants
         public const int LogoPathMaxLength = 200;
         public const int LogoPathMinLength = 2;
     }
+
     public static class RefreshToken
     {
         public const int TokenHashMaxLength = 64;
@@ -50,4 +51,16 @@ public static class EntitiesConstants
         public const int UserAgentMaxLength = 512;
     }
 
+    public static class AppUser
+    {
+        public const int UsernameMaxLength = 50;
+        public const int UsernameMinLength = 3;
+        public const string UsernameRegex = @"^[a-zA-Z0-9\-._@+]+$";
+        
+        public const int ProfileImageUrlMaxLength = 300;
+
+        public const int EmailMaxLength = 256;
+
+        public const int PasswordMaxLength = 100;
+    }
 }

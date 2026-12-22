@@ -1,12 +1,19 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
+
+using static Movie.Common.EntitiesConstants.AppUser;
 
 namespace Movie.Entities
 {
     public class AppUser: IdentityUser<Guid>
     {
+        [MaxLength(ProfileImageUrlMaxLength)]
+        public string? UserImageBlobUrl { get; set; }
         
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
         public DateTime LastUpdatedAt { get; set; } = DateTime.UtcNow;
+        
         public DateTime? LastLogInAt { get; set; }
         
         public virtual ICollection<MovieEntity> Movies { get; set; } 

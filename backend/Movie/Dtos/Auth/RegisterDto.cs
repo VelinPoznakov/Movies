@@ -1,21 +1,25 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Threading.Tasks;
+using Movie.Common.Validation;
+
+using static Movie.Common.EntitiesConstants.AppUser;
 
 namespace Movie.Dtos.Auth
 {
     public class RegisterDto
     {
         [Required]
-        public string Username { get; set; } = string.Empty;
+        [StringLength(UsernameMaxLength, MinimumLength = UsernameMinLength)]
+        [RegularExpression(UsernameRegex, ErrorMessage = "Username can contain only letters, digits and - . _ @ +")]
+        public string Username { get; set; } = null!;
 
         [Required]
         [EmailAddress]
-        public string Email { get; set; } = string.Empty;
+        [StringLength(EmailMaxLength)]
+        public string Email { get; set; } = null!;
 
         [Required]
-        public string Password { get; set; } = string.Empty;
+        [StringLength(PasswordMaxLength)]
+        [PasswordRules]
+        public string Password { get; set; } = null!;
     }
 }

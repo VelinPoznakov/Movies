@@ -26,7 +26,7 @@ namespace Movie.Services
       public async Task<MovieDetailsResponseDto> GetMovieDetailsAsync(long id)
       {
           MovieDetailsResponseDto? movieDto = await _movieRepository
-              .GetEntityByIdAsync<MovieDetailsResponseDto>(
+              .GetEntityByIdAsync<long, MovieDetailsResponseDto>(
                   id,
                   include: m => m
                       .Include(r => r.Ratings)
