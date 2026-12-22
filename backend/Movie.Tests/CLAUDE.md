@@ -14,6 +14,7 @@ After **every new or changed feature** in the backend, before saying it is done:
 Rules:
 
 - **Only change files in `Movie.Tests`** while testing. When a test finds a bug in the application, report it and ask before fixing it.
+- **Never skip a test.** Let it fail and explain why.
 - **Never weaken or delete a test to make it pass.** If behaviour changed on purpose, update the test and say so. If you are not sure it was on purpose, ask.
 - Do not commit unless the user asks.
 
@@ -31,8 +32,6 @@ wait
 If the user's app is running, it can lock files in `bin` and the build fails. Do not stop their app; ask them to.
 
 `Program.cs` is for the user: it lets them start the tests with the Run button. Its class is called `TestRunner` because `Program` must keep meaning the application.
-
-To check the known bugs, set `RUN_KNOWN_BUGS=1`. Those tests are expected to fail until the bug is fixed.
 
 ## Structure
 
@@ -53,7 +52,6 @@ Tools in `Support`:
 - **`ApiTest`**: base class for HTTP tests. `Client` is a visitor, `SignInAsync("maria")` gives a signed-in user.
 - **`TestData`**: builds valid entities. Add a builder here for every new entity.
 - **`FakeTmdb`**, **`FakeBlobHandler`**: in-memory external systems. Extend them when their interfaces grow.
-- **`KnownBugFact`**: a test for correct behaviour that is broken today.
 
 ## Safety
 
@@ -87,17 +85,17 @@ Choose what applies; do not write tests that cannot fail.
 
 ## Known bugs
 
-Every one has a skipped `[KnownBugFact]` test. When one is fixed: change it to `[Fact]`, run it, and remove the row.
+**Never skip a test.** No `Skip`, and no attribute that hides one. A test for a bug is a normal `[Fact]` that fails until the bug is fixed, so the user sees it in every run.
 
-| Bug | Test |
-|---|---|
-| The `Cors` setting is never read, so a frontend on another address is blocked | `CorsTests.Configured_address_is_allowed` |
-| Editing a comment ignores the id in the address and uses the one in the body | `CommentApiTests.Edit_changes_the_comment_from_the_address` |
-| A comment cannot be deleted when one of its replies has a reply | `CommentServiceTests.Delete_works_when_a_reply_has_its_own_reply` |
-| Requests whose own save failed are missing from `RequestLogs` (shared `DbContext`) | `RequestTrackingTests.Saves_requests_whose_own_save_failed` |
-| An exception that escapes an endpoint is logged with status 200 | `RequestTrackingFilterTests.Exception_is_logged_as_500` |
-| The seeder ignores the cancellation token when the app stops | `MovieSeederJobServiceTests.Stops_when_the_app_is_stopping` |
-| `UpdateEntityPropertyAsync` returns `false` when exactly one row was updated | `BaseRepositoryTests.Update_property_returns_true_when_the_row_was_updated` |
+For every failing test, tell the user: which test, what it expected, what happened, and why. List it here until it is fixed.
+
+None at the moment. Use a table: bug, test.
+
+## Decided by the user
+
+- Editing a comment uses the `CommentId` from the DTO, not the id in the address. Do not report this as a bug.
+- A reply never has its own reply. The API refuses it with a 400.
+- The seeder does not need the cancellation token. When the app stops, it stops where it is, and the next run starts from the beginning and skips saved movies.
 
 ## Not covered
 

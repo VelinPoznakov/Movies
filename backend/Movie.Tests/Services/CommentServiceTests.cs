@@ -101,6 +101,18 @@ public class CommentServiceTests(TestDatabase database) : DatabaseTest(database)
             Service.CreateReplyAsync(new CreateReplyDto { Content = "I agree", ParentCommentId = 99 }, _ivan.Id));
 
     [Fact]
+    public async Task Reply_to_a_reply_is_refused_and_saves_nothing()
+    {
+        long parent = await AddAsync(_ivan, "Parent");
+        long reply = await AddAsync(_maria, "Reply", parent: parent);
+
+        await Assert.ThrowsAsync<EntityNotFoundException>(() =>
+            Service.CreateReplyAsync(new CreateReplyDto { Content = "I agree", ParentCommentId = reply }, _ivan.Id));
+
+        Assert.Equal(2, (await SavedAsync()).Count);
+    }
+
+    [Fact]
     public async Task Edit_changes_the_text_and_the_modified_date_only()
     {
         long id = await AddAsync(_ivan, "Before");
@@ -162,18 +174,6 @@ public class CommentServiceTests(TestDatabase database) : DatabaseTest(database)
         await Assert.ThrowsAsync<EntityNotFoundException>(() => Service.DeleteCommentAsync(id, _maria.Id));
 
         Assert.Single(await SavedAsync());
-    }
-
-    [KnownBugFact("Users can reply to a reply, but then the first comment cannot be deleted: the database refuses it and the user gets a 500.")]
-    public async Task Delete_works_when_a_reply_has_its_own_reply()
-    {
-        long id = await AddAsync(_ivan, "Comment");
-        long reply = await AddAsync(_maria, "Reply", parent: id);
-        await AddAsync(_ivan, "Reply to the reply", parent: reply);
-
-        await Service.DeleteCommentAsync(id, _ivan.Id);
-
-        Assert.Empty(await SavedAsync());
     }
 
     private async Task<long> AddAsync(AppUser user, string content, long? parent = null, long? movieId = null, DateTime? at = null)

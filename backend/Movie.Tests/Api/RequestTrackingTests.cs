@@ -84,7 +84,7 @@ public class RequestTrackingTests(MovieApiFactory factory) : ApiTest(factory)
         Assert.Null(await FindLogAsync("/api/Genre/all", timeoutMs: 500));
     }
 
-    [KnownBugFact("The filter shares the DbContext with the endpoint. When the endpoint's own save fails, saving the log repeats the failed save, so failed requests are missing from RequestLogs.")]
+    [Fact]
     public async Task Saves_requests_whose_own_save_failed()
     {
         await Database.SeedAsync(TestData.Movie());

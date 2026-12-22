@@ -185,7 +185,7 @@ public class BaseRepository<T>: IBaseRepository<T> where T : class
         Expression<Func<T, bool>> filter,
         Action<UpdateSettersBuilder<T>> setters)
     {
-        return await _context.Set<T>().Where(filter).ExecuteUpdateAsync(setters) != 1;
+        return await _context.Set<T>().Where(filter).ExecuteUpdateAsync(setters) > 0;
     }
     
     public async Task<bool> DoesEntityExistAsync(Expression<Func<T, bool>> filter)

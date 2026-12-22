@@ -11,7 +11,7 @@ public class CorsTests(CorsTests.CorsFactory factory) : IClassFixture<CorsTests.
         protected override Dictionary<string, string> ExtraSettings => new() { ["Cors:0"] = Frontend };
     }
 
-    [KnownBugFact("The Cors setting is never read: GetSection(\"Cors\").ToString() returns the class name, so every other address is blocked.")]
+    [Fact]
     public async Task Configured_address_is_allowed() => Assert.Equal(Frontend, await AllowedOriginAsync(Frontend));
 
     [Fact]

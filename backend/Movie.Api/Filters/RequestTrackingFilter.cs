@@ -11,14 +11,14 @@ namespace Movie.Filters;
 
 public class RequestTrackingFilter: IAsyncResourceFilter
 {
-    private readonly IBaseRepository<RequestLog> _requestLogRepository;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<RequestTrackingFilter> _logger;
-    
+
     public RequestTrackingFilter(
-        IBaseRepository<RequestLog> requestLogRepository,
+        IServiceScopeFactory scopeFactory,
         ILogger<RequestTrackingFilter> logger)
     {
-        _requestLogRepository = requestLogRepository;
+        _scopeFactory = scopeFactory;
         _logger = logger;
     }
     
@@ -65,15 +65,23 @@ public class RequestTrackingFilter: IAsyncResourceFilter
         log.StatusCode = executed.HttpContext.Response.StatusCode;
         log.ResponseContentType = http.Response.ContentType;
         
-        if(executed.Exception != null)
+        if (executed.Exception != null)
+        {
+            log.StatusCode = StatusCodes.Status500InternalServerError;
             log.ExceptionMessage = executed.Exception.Message;
+        }
 
         if (!skip && executed.Result is ObjectResult result)
             log.ResponseBody = JsonSerializer.Serialize(result.Value, JsonSerializerOptions.Web);
         
         try
         {
-            await _requestLogRepository.CreateEntityAsync(log);
+            using IServiceScope scope = _scopeFactory.CreateScope();
+
+            IBaseRepository<RequestLog> repository = scope.ServiceProvider
+                .GetRequiredService<IBaseRepository<RequestLog>>();
+
+            await repository.CreateEntityAsync(log);
         }
         catch (Exception ex)
         {

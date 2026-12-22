@@ -42,8 +42,7 @@ public static class ApplicationConfiguration
         string[] cors = builder
             .Configuration
             .GetSection("Cors")
-            .ToString()?
-            .Split(", ") ?? throw new ArgumentException("Cors configuration missing");
+            .Get<string[]>() ?? throw new ArgumentException("Cors configuration missing");
 
         builder.Services.AddCors(options => options.AddCorsOptions(cors));
             

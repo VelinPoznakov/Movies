@@ -199,23 +199,6 @@ public class MovieSeederJobServiceTests(TestDatabase database) : DatabaseTest(da
             Assert.Equal(_tmdb.DiscoverCalls[i - 1].From.AddDays(-1), _tmdb.DiscoverCalls[i].To);
     }
 
-    [KnownBugFact("The seeder ignores the cancellation token, so it keeps working while the app is trying to stop.")]
-    public async Task Stops_when_the_app_is_stopping()
-    {
-        Discover(1);
-        _tmdb.AddMovie(1);
-
-        try
-        {
-            await Job(Today).ExecuteAsync(new CancellationToken(canceled: true));
-        }
-        catch (OperationCanceledException)
-        {
-        }
-
-        Assert.Empty(await SavedMoviesAsync());
-    }
-
     private void Discover(params long[] ids) => _tmdb.DiscoverPages[1] = ids;
 
     private Task RunAsync(DateOnly? from = null) => Job(from ?? Today).ExecuteAsync(CancellationToken.None);

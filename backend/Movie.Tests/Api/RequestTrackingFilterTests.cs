@@ -8,7 +8,6 @@ using Moq;
 using Movie.Data.Entities;
 using Movie.Data.Repositories.Interfaces;
 using Movie.Filters;
-using Movie.Tests.Support;
 
 namespace Movie.Tests.Api;
 
@@ -26,7 +25,7 @@ public class RequestTrackingFilterTests
         Assert.False(executed.ExceptionHandled);
     }
 
-    [KnownBugFact("When an exception escapes an endpoint, the log says 200, because the response code is changed to 500 only later.")]
+    [Fact]
     public async Task Exception_is_logged_as_500()
     {
         await RunAsync(new InvalidOperationException("boom"));
@@ -41,10 +40,13 @@ public class RequestTrackingFilterTests
             .Callback<RequestLog>(log => _saved = log)
             .ReturnsAsync(true);
 
+        IServiceScopeFactory scopes = new ServiceCollection().AddSingleton(repository.Object).BuildServiceProvider()
+            .GetRequiredService<IServiceScopeFactory>();
+
         ActionContext action = new(new DefaultHttpContext(), new RouteData(), new ActionDescriptor { EndpointMetadata = [] });
         ResourceExecutedContext executed = new(action, []) { Exception = exception };
 
-        await new RequestTrackingFilter(repository.Object, NullLogger<RequestTrackingFilter>.Instance)
+        await new RequestTrackingFilter(scopes, NullLogger<RequestTrackingFilter>.Instance)
             .OnResourceExecutionAsync(new ResourceExecutingContext(action, [], []), () => Task.FromResult(executed));
 
         return executed;

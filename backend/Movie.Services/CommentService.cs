@@ -154,22 +154,25 @@ public class CommentService: ICommentService
 
     public async Task CreateReplyAsync(CreateReplyDto replyDto, Guid userId)
     {
-        long? parentMovieId = await _commentRepository
-            .GetEntityByIdAsync<long, long?>(replyDto.ParentCommentId, projection: c => c.MovieId);
+        Comment? parent = await _commentRepository
+            .GetEntityByIdAsync<long, Comment>(
+                replyDto.ParentCommentId,
+                asSplitQuery: false
+            );
 
-        if (parentMovieId == null)
+        if (parent == null || parent.ParentCommentId != null)
             throw new EntityNotFoundException("Parent comment was not found!");
-        
+
         Comment newReply = new Comment()
         {
             Content = replyDto.Content,
-            MovieId = parentMovieId.Value,
+            MovieId = parent.MovieId,
             ParentCommentId = replyDto.ParentCommentId,
             UserId = userId
         };
-        
+
         bool result = await _commentRepository.CreateEntityAsync(newReply);
-        
+
         if(!result)
             throw new DataPersistFail("Reply was not created!");
     }

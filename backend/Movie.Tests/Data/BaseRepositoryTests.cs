@@ -143,12 +143,13 @@ public class BaseRepositoryTests(TestDatabase database) : DatabaseTest(database)
         Assert.Equal(["B", "Changed"], (await SavedGenresAsync()).Select(g => g.Name).Order());
     }
 
-    [KnownBugFact("UpdateEntityPropertyAsync ends with '!= 1', so it returns false when exactly one row was updated.")]
-    public async Task Update_property_returns_true_when_the_row_was_updated()
+    [Fact]
+    public async Task Update_property_says_whether_anything_was_updated()
     {
         await Database.SeedAsync(TestData.Genre("A"));
 
         Assert.True(await Genres.UpdateEntityPropertyAsync(g => g.Name == "A", s => s.SetProperty(g => g.Name, "B")));
+        Assert.False(await Genres.UpdateEntityPropertyAsync(g => g.Name == "Missing", s => s.SetProperty(g => g.Name, "B")));
     }
 
     private Task<List<Genre>> SavedGenresAsync()
