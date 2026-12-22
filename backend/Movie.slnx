@@ -1,3 +1,10 @@
 <Solution>
-  <Project Path="Movie/Movie.csproj" />
+  <Project Path="Movie.Api/Movie.Api.csproj" />
+  <Project Path="Movie.Common/Movie.Common.csproj" />
+  <Project Path="Movie.Data.Entities/Movie.Data.Entities.csproj" />
+  <Project Path="Movie.Data/Movie.Data.csproj" />
+  <Project Path="Movie.Dto/Movie.Dto.csproj" />
+  <Project Path="Movie.Infrastructure/Movie.Infrastructure.csproj" />
+  <Project Path="Movie.JobServices/Movie.JobServices.csproj" />
+  <Project Path="Movie.Services/Movie.Services.csproj" />
 </Solution>

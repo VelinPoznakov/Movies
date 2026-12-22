@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Movie.Data\Movie.Data.csproj" />
+      <ProjectReference Include="..\Movie.Dto\Movie.Dto.csproj" />
+      <ProjectReference Include="..\Movie.Infrastructure\Movie.Infrastructure.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Using Include="Microsoft.AspNetCore.Http" />
+      <Using Include="Microsoft.Extensions.Configuration" />
+    </ItemGroup>
+
+</Project>

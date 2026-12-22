@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Folder Include="Rating\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Movie.Common\Movie.Common.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Using Include="Microsoft.AspNetCore.Http" />
+      <Using Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+
+</Project>
