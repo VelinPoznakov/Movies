@@ -180,7 +180,7 @@ public class MovieSeederJobService: IScheduleTask
                      .DistinctBy(g => g.TmdbId))
         {
             Genre? genre = await _genreRepository
-                .GetEntityByIdAsync<Genre>(genreResponseDto.TmdbId, searchByTmdbId: true, asNoTracking: false);
+                .GetEntityByIdAsync<long, Genre>(genreResponseDto.TmdbId, searchByTmdbId: true, asNoTracking: false);
 
             if (genre != null)
             {
@@ -206,7 +206,7 @@ public class MovieSeederJobService: IScheduleTask
                      .DistinctBy(c => c.TmdbId))
         {
             ProducerCompany? producerCompany = await _producerCompanyRepository
-                .GetEntityByIdAsync<ProducerCompany>(companyResponseDto.TmdbId, searchByTmdbId: true, asNoTracking: false);
+                .GetEntityByIdAsync<long, ProducerCompany>(companyResponseDto.TmdbId, searchByTmdbId: true, asNoTracking: false);
             
             if (producerCompany != null)
             {
@@ -242,7 +242,7 @@ public class MovieSeederJobService: IScheduleTask
                      .DistinctBy(c => c.TmdbId))
         {
             Director? director = await _directorRepository
-                .GetEntityByIdAsync<Director>(member.TmdbId, searchByTmdbId: true, asNoTracking: false);
+                .GetEntityByIdAsync<long, Director>(member.TmdbId, searchByTmdbId: true, asNoTracking: false);
 
             if (director != null)
             {

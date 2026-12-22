@@ -44,7 +44,7 @@ public class GenreService: IGenreService
     public async Task<GenreWithMoviesDto> GetGenreDetailsWithMoviesAsync(long id, int page)
     {
         GenreWithMoviesDto? genreWithMoviesDto = await _genreRepository
-            .GetEntityByIdAsync<GenreWithMoviesDto>(
+            .GetEntityByIdAsync<long, GenreWithMoviesDto>(
                 id,
                 projection: g => new GenreWithMoviesDto()
                 {

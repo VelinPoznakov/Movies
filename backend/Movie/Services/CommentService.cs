@@ -96,7 +96,7 @@ public class CommentService: ICommentService
     public async Task EditCommentAsync(EditCommentDto commentDto, Guid userId)
     {
         Comment? comment = await _commentRepository
-            .GetEntityByIdAsync<Comment>(
+            .GetEntityByIdAsync<long, Comment>(
                 commentDto.CommentId,
                 asSplitQuery: false
             );
@@ -119,7 +119,7 @@ public class CommentService: ICommentService
     public async Task DeleteCommentAsync(long commentId)
     {
         Comment? comment = await _commentRepository
-            .GetEntityByIdAsync<Comment>(
+            .GetEntityByIdAsync<long, Comment>(
                 commentId,
                 include: c => c
                     .Include(r => r.ParentComment),

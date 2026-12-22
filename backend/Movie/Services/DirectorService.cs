@@ -52,7 +52,7 @@ public class DirectorService: IDirectorService
     public async Task<DirectorWithMoviesDto> GetDirectorDetailsWithMoviesAsync(long id, int page)
     {
         DirectorWithMoviesDto? directorWithMoviesDto = await _directorRepository
-            .GetEntityByIdAsync<DirectorWithMoviesDto>(
+            .GetEntityByIdAsync<long, DirectorWithMoviesDto>(
                 id,
                 projection: d => new DirectorWithMoviesDto()
                 {

@@ -54,8 +54,8 @@ public class BaseRepository<T>: IBaseRepository<T> where T : class
         return result == entities.Count;
     }
     
-    public async Task<TResult?> GetEntityByIdAsync<TResult>(
-        long id,
+    public async Task<TResult?> GetEntityByIdAsync<TKey, TResult>(
+        TKey id,
         Func<IQueryable<T>, IQueryable<T>>? include = null,
         Expression<Func<T, TResult>>? projection = null,
         bool searchByTmdbId = false,
@@ -77,7 +77,7 @@ public class BaseRepository<T>: IBaseRepository<T> where T : class
 
         string column = searchByTmdbId ? "TmdbId" : "Id";
 
-        query = query.Where(e => EF.Property<int>(e, column) == id);
+        query = query.Where(e => EF.Property<TKey>(e, column)!.Equals(id));
 
         IQueryable<TResult> result = projection != null
             ? query.Select(projection)

@@ -13,8 +13,8 @@ public interface IBaseRepository<T>
 
     Task<bool> BulkDeleteEntitiesAsync(ICollection<T> entities);
 
-    Task<TResult?> GetEntityByIdAsync<TResult>(
-        long id,
+    Task<TResult?> GetEntityByIdAsync<TKey, TResult>(
+        TKey id,
         Func<IQueryable<T>, IQueryable<T>>? include = null,
         Expression<Func<T, TResult>>? projection = null,
         bool searchByTmdbId = false,
