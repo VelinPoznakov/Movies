@@ -8,6 +8,6 @@ namespace Movie.Dtos.Auth;
 public class UpdateProfilePictureDto
 {
     [Required]
-    [ImageFile(ProfileImageUrlMaxLength)]
+    [ImageFile(ProfileImageMaxBytes)]
     public IFormFile ProfilePicture { get; set; } = null!;
 } 

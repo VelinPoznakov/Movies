@@ -70,6 +70,7 @@ public static class EntitiesConstants
         public const string UsernameRegex = @"^[a-zA-Z0-9\-._@+]+$";
         
         public const int ProfileImageUrlMaxLength = 300;
+        public const long ProfileImageMaxBytes = 2 * 1024 * 1024;
 
         public const int EmailMaxLength = 256;
 
