@@ -47,11 +47,13 @@ public class BaseRepository<T>: IBaseRepository<T> where T : class
     
     public async Task<bool> BulkDeleteEntitiesAsync(ICollection<T> entities)
     {
+        int expected = entities.Count;
+
         _context.Set<T>().RemoveRange(entities);
 
         int result = await SaveChangesAsync();
 
-        return result == entities.Count;
+        return result == expected;
     }
     
     public async Task<TResult?> GetEntityByIdAsync<TKey, TResult>(

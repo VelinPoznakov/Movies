@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Dtos.Comments;
@@ -69,12 +70,81 @@ namespace Movie.Controllers
         {
             try
             {
-                await _commentService.DeleteCommentAsync(commentId);
+                Guid userId = Guid.Parse(User.FindFirstValue("sub")!);
+                
+                await _commentService.DeleteCommentAsync(commentId, userId);
                 return Ok();
             }
             catch (EntityNotFoundException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, DefaultServerErrorMessage);
+                return StatusCode(500, DefaultServerErrorMessage);
+            }
+        }
+
+        [HttpPost]
+        [Route("create")]
+        public async Task<ActionResult> CreateCommentAsync(CreateCommentDto commentDto)
+        {
+            try
+            {
+                Guid userId = Guid.Parse(User.FindFirstValue("sub")!);
+                
+                await _commentService.CreateCommentAsync(commentDto, userId);
+                return Ok();
+            }
+            catch (EntityNotFoundException)
+            {
+                return BadRequest();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, DefaultServerErrorMessage);
+                return StatusCode(500, DefaultServerErrorMessage);
+            }
+        }
+        
+        [HttpPut]
+        [Route("{commentId:long}/edit")]
+        public async Task<ActionResult> EditCommentAsync([FromBody] EditCommentDto commentDto)
+        {
+            try
+            {
+                Guid userId = Guid.Parse(User.FindFirstValue("sub")!);
+                
+                await _commentService.EditCommentAsync(commentDto, userId);
+                return Ok();
+            }
+            catch (Exception ex) 
+                when (ex is EntityNotFoundException || ex is UnauthorizedAccessException)
+            {
+                return BadRequest();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, DefaultServerErrorMessage);
+                return StatusCode(500, DefaultServerErrorMessage);
+            }
+        }
+
+        [HttpPost]
+        [Route("reply")]
+        public async Task<ActionResult> CreateReplyAsync(CreateReplyDto replyDto)
+        {
+            try
+            {
+                Guid userId = Guid.Parse(User.FindFirstValue("sub")!);
+                
+                await _commentService.CreateReplyAsync(replyDto, userId);
+                return Ok();
+            }
+            catch (EntityNotFoundException)
+            {
+                return BadRequest();
             }
             catch (Exception ex)
             {

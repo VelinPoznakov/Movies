@@ -32,8 +32,7 @@ namespace Movie.Services
                       .Include(r => r.Ratings)
                       .Include(g => g.MoviesGenres)
                       .Include(cp => cp.MoviesProducerCompanies)
-                      .Include(d => d.MoviesDirectors)
-                      .Include(c => c.Comments),
+                      .Include(d => d.MoviesDirectors),
                   projection: m => new MovieDetailsResponseDto()
                   {
                       Id = m.Id,
@@ -64,14 +63,6 @@ namespace Movie.Services
                               Id = d.DirectorId,
                               Name = d.Director.Name,
                               ProfilePath = d.Director.ProfilePath
-                          })
-                          .ToList(),
-                      Comments = m.Comments.Select(c => new CommentDto()
-                          {
-                              Id = c.Id,
-                              Content = c.Content,
-                              Username = c.User.UserName!,
-                              CreatedAt = c.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss")
                           })
                           .ToList()
                   },

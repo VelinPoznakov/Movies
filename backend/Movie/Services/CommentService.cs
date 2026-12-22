@@ -24,26 +24,36 @@ public class CommentService: ICommentService
     {
         List<CommentDto> comments = await _commentRepository
             .GetAllAsync<CommentDto>(
-                filter: c => c.MovieId == movieId,
+                filter: c => c.MovieId == movieId && c.ParentCommentId == null,
                 include: c => c
-                    .Include(u => u.User),
+                    .Include(u => u.User)
+                    .Include(r => r.Replies),
                 orders: new Dictionary<Expression<Func<Comment, object>>, bool>
                 {
-                    [c => c.CreatedAt] = false
+                    [c => c.CreatedAt] = false,
+                    [c => c.Id] = false
                 },
                 projection: c => new CommentDto()
                 {
                     Id = c.Id,
                     CreatedAt = c.CreatedAt.ToString("dd-MM-yyyy"),
                     Content = c.Content,
-                    Username = c.User.UserName!
+                    Username = c.User.UserName!,
+                    ReplyDtos = c.Replies.Select(r => new ReplyDto()
+                    {
+                        Id = r.Id,
+                        Content = r.Content,
+                        Username = r.User.UserName!,
+                        ParentCommentId = r.ParentCommentId,
+                        CreatedAt = r.CreatedAt.ToString("dd-MM-yyyy")
+                    }).ToList()
                 },
                 skip: (page - 1) * PageMaxPageSize,
                 take: PageMaxPageSize
             );
 
         int commentsCount = await _commentRepository
-            .CountAsync(c => c.MovieId == movieId);
+            .CountAsync(c => c.MovieId == movieId && c.ParentCommentId == null);
 
         return new CommentsCollectionDto()
         {
@@ -116,55 +126,44 @@ public class CommentService: ICommentService
             throw new DataPersistFail("Comment was not updated!");
     }
 
-    public async Task DeleteCommentAsync(long commentId)
+    public async Task DeleteCommentAsync(long commentId, Guid userId)
     {
         Comment? comment = await _commentRepository
             .GetEntityByIdAsync<long, Comment>(
                 commentId,
-                include: c => c
-                    .Include(r => r.ParentComment),
-                asNoTracking: false
-            );
-        
-        if(comment == null)
+                include: c => c.Include(r => r.Replies),
+                asNoTracking: false);
+
+        if (comment == null || comment.UserId != userId)
             throw new EntityNotFoundException("Comment was not found!");
 
-        if (comment.ParentComment == null)
+        if (comment.Replies.Count > 0)
         {
-            bool singleDeleteResult = await _commentRepository
-                .DeleteEntityAsync(comment);
-            
-            if(!singleDeleteResult)
-                throw new DataPersistFail("Comment was not deleted!");
-            
-            return;
+            bool repliesDeleted = await _commentRepository
+                .BulkDeleteEntitiesAsync(comment.Replies);
+
+            if (!repliesDeleted)
+                throw new DataPersistFail("Replies were not deleted!");
         }
 
-        bool bulkDeleteResult = await _commentRepository
-            .BulkDeleteEntitiesAsync(comment.Replies);
+        bool deleted = await _commentRepository.DeleteEntityAsync(comment);
 
-        if(!bulkDeleteResult)
-            throw new DataPersistFail("Replies were not deleted!");
-        
-        bool commentDeleteResult = await _commentRepository
-            .DeleteEntityAsync(comment);
-        
-        if(!commentDeleteResult)
+        if (!deleted)
             throw new DataPersistFail("Comment was not deleted!");
     }
 
     public async Task CreateReplyAsync(CreateReplyDto replyDto, Guid userId)
     {
-        bool parentComment = await _commentRepository
-            .DoesEntityExistAsync(c => c.Id == replyDto.ParentCommentId);
-        
-        if(!parentComment)
+        long? parentMovieId = await _commentRepository
+            .GetEntityByIdAsync<long, long?>(replyDto.ParentCommentId, projection: c => c.MovieId);
+
+        if (parentMovieId == null)
             throw new EntityNotFoundException("Parent comment was not found!");
         
         Comment newReply = new Comment()
         {
             Content = replyDto.Content,
-            MovieId = replyDto.MovieId,
+            MovieId = parentMovieId.Value,
             ParentCommentId = replyDto.ParentCommentId,
             UserId = userId
         };

@@ -13,11 +13,16 @@ namespace Movie.Controllers
     {
         private readonly IMovieService _service;
         private readonly ILogger<MoviesController> _logger;
+        private readonly ICommentService _commentService;
 
-        public MoviesController(IMovieService service, ILogger<MoviesController> logger)
+        public MoviesController(
+            IMovieService service,
+            ICommentService commentService,
+            ILogger<MoviesController> logger)
         {
             _service = service;
             _logger = logger;
+            _commentService = commentService;
         }
         
         [HttpGet]
@@ -27,6 +32,9 @@ namespace Movie.Controllers
             try
             {
                 MovieDetailsResponseDto movieDetails = await _service.GetMovieDetailsAsync(id);
+                
+                movieDetails.Comments = await _commentService.GetAllCommentsAsync(id, 1);
+                
                 return Ok(movieDetails);
             }
             catch (EntityNotFoundException ex)

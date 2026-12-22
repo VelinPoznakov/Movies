@@ -25,7 +25,6 @@ public class MovieDetailsResponseDto: MovieFromCollectionDto
     
     public ICollection<DirectorDto> Directors { get; set; }
         = new List<DirectorDto>();
-    
-    public ICollection<CommentDto> Comments { get; set; }
-        = new List<CommentDto>();
+
+    public CommentsCollectionDto Comments { get; set; } = null!;
 }

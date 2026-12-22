@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Movie.Dtos.Genre;
+using Movie.Exceptions;
 using Movie.Services.Interfaces;
 
 using static Movie.Common.ApplicationConstans;
@@ -44,6 +45,10 @@ namespace Movie.Controllers
             {
                 GenreWithMoviesDto genreDetails = await _genreService.GetGenreDetailsWithMoviesAsync(id, page);
                 return Ok(genreDetails);
+            }
+            catch (EntityNotFoundException)
+            {
+                return NotFound();
             }
             catch (Exception ex)
             {

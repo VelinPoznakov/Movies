@@ -12,7 +12,7 @@ public interface ICommentService
     
     Task EditCommentAsync(EditCommentDto commentDto, Guid userId);
     
-    Task DeleteCommentAsync(long commentId);
+    Task DeleteCommentAsync(long commentId, Guid userId);
     
     Task CreateReplyAsync(CreateReplyDto replyDto, Guid userId);
 }

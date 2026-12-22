@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Movie.Dtos.Director;
+using Movie.Exceptions;
 using Movie.Services.Interfaces;
 
 using static Movie.Common.ApplicationConstans;
@@ -20,8 +21,8 @@ namespace Movie.Controllers
         }
 
         [HttpGet]
-        [Route("/all")]
-        public async Task<ActionResult<DirectorCollectionDto>> GetAllMoviesAsync([FromRoute]int page = 1)
+        [Route("all")]
+        public async Task<ActionResult<DirectorCollectionDto>> GetAllMoviesAsync([FromQuery]int page = 1)
         {
             try
             {
@@ -47,8 +48,12 @@ namespace Movie.Controllers
             {
                 DirectorWithMoviesDto dto = await _service
                     .GetDirectorDetailsWithMoviesAsync(id, moviesPage);
-                
+
                 return Ok(dto);
+            }
+            catch (EntityNotFoundException)
+            {
+                return NotFound();
             }
             catch (Exception ex)
             {

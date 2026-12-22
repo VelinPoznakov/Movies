@@ -9,5 +9,8 @@ public class CommentDto
     public string Username { get; set; } = null!;
     
     public string Content { get; set; } = null!;
-    
+
+    public List<ReplyDto> ReplyDtos { get; set; }
+        = new List<ReplyDto>();
+
 }
