@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Movie.BackgroundServices;
 using Movie.BackgroundServices.Contracts;
 using Movie.Data.Seed;
+using Movie.filters;
 using Movie.Repositories;
 using Movie.Repositories.Interfaces;
 using Movie.Services;
@@ -31,6 +34,21 @@ public static class AppServices
         {
             services.AddScoped(jobType);
             services.AddSingleton(typeof(IHostedService), typeof(ScheduleTask<>).MakeGenericType(jobType));
+        }
+    }
+    
+    public static void AddFilters(this MvcOptions options)
+    {
+        IEnumerable<Type> filterTypes = typeof(RequestTrackingFilter).Assembly
+            .GetTypes()
+            .Where(t => t.IsClass
+                        && !t.IsAbstract
+                        && t.IsAssignableTo(typeof(IFilterMetadata))
+                        && !t.IsAssignableTo(typeof(Attribute)));
+
+        foreach (Type filterType in filterTypes)
+        {
+            options.Filters.Add(filterType);
         }
     }
 

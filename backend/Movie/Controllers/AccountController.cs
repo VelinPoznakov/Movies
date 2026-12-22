@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Movie.Dtos.Attributes;
 using Movie.Dtos.Auth;
 using Movie.Dtos.Token;
 using Movie.Entities;
@@ -13,6 +14,7 @@ namespace Movie.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [SkipTracking]
     public class AccountController: ControllerBase
     {
         private readonly ITokenService _tokenService;

@@ -24,5 +24,8 @@ namespace Movie.Entities
         
         public virtual ICollection<RefreshToken> RefreshTokens { get; set; }
             = new List<RefreshToken>();
+        
+        public virtual ICollection<RequestLog> RequestLogs { get; set; }
+            = new List<RequestLog>();
     }
 }

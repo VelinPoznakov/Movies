@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Movie.Dtos.Attributes;
 using Movie.Dtos.Token;
 using Movie.Services.Interfaces;
 
@@ -9,6 +10,7 @@ namespace Movie.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[SkipTracking]
 public class TokenController: ControllerBase
 {
     private readonly ITokenService _tokenService;

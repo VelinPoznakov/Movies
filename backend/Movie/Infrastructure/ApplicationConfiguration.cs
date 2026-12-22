@@ -43,7 +43,7 @@ public static class ApplicationConfiguration
             
         builder.Services.AddExternalSystemServices(builder.Configuration);
             
-        builder.Services.AddControllers();
+        builder.Services.AddControllers(options => options.AddFilters());
 
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(options => options.AddSwaggerGenOptions(builder.Configuration));
