@@ -57,4 +57,25 @@ public static class IdentityConfiguration
             .GetAwaiter()
             .GetResult();
     }
+    
+    public static void AdminUserSeeder(this IApplicationBuilder applicationBuilder,
+        IConfiguration configuration)
+    {
+        bool seedAdminUser = configuration.GetValue<bool>("SeedAdminUser");
+        
+        if(!seedAdminUser)
+            return;
+        
+        using IServiceScope scope = applicationBuilder
+            .ApplicationServices
+            .CreateScope();
+
+        IIdentitySeeder adminUserSeeder = scope
+            .ServiceProvider
+            .GetRequiredService<IIdentitySeeder>();
+
+        adminUserSeeder.SeedAdminUserAsync()
+            .GetAwaiter()
+            .GetResult();
+    }
 }

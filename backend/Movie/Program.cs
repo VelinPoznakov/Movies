@@ -21,6 +21,7 @@ namespace Movie
             builder.Services
                 .AddIdentityCore<AppUser>(options => options.AddIdentityConfiguration(builder.Configuration))
                 .AddRoles<IdentityRole<Guid>>()
+                .AddSignInManager()
                 .AddEntityFrameworkStores<MovieDbContext>();
             
             builder
@@ -61,6 +62,7 @@ namespace Movie
             }
 
             app.RoleSeeder(app.Configuration);
+            app.AdminUserSeeder(app.Configuration);
             
             app.UseCors(CorsPolicies.CORSPOLICYNAME);
 
